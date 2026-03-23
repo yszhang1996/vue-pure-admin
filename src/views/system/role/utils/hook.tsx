@@ -227,12 +227,17 @@ export function useRole(treeRef: Ref) {
 
   /** 菜单权限 */
   async function handleMenu(row?: any) {
+    if (!row) {
+      curRow.value = null;
+      isShow.value = false;
+      return;
+    }
     const { id } = row;
     if (id) {
       curRow.value = row;
       isShow.value = true;
       const { code, data } = await getRoleMenuIds({ id });
-      if (code === 0) {
+      if (code === 0 && treeRef.value) {
         treeRef.value.setCheckedKeys(data);
       }
     } else {
@@ -251,6 +256,7 @@ export function useRole(treeRef: Ref) {
 
   /** 菜单权限-保存 */
   function handleSave() {
+    if (!curRow.value || !treeRef.value) return;
     const { id, name } = curRow.value;
     // 根据用户 id 调用实际项目中菜单权限修改接口
     console.log(id, treeRef.value.getCheckedKeys());
@@ -263,11 +269,12 @@ export function useRole(treeRef: Ref) {
   // function handleDatabase() {}
 
   const onQueryChanged = (query: string) => {
-    treeRef.value!.filter(query);
+    treeRef.value?.filter(query);
   };
 
   const filterMethod = (query: string, node) => {
-    return transformI18n(node.title)!.includes(query);
+    const title = transformI18n(node.title) || "";
+    return title.includes(query);
   };
 
   onMounted(async () => {
@@ -280,12 +287,14 @@ export function useRole(treeRef: Ref) {
   });
 
   watch(isExpandAll, val => {
+    if (!treeRef.value) return;
     val
       ? treeRef.value.setExpandedKeys(treeIds.value)
       : treeRef.value.setExpandedKeys([]);
   });
 
   watch(isSelectAll, val => {
+    if (!treeRef.value) return;
     val
       ? treeRef.value.setCheckedKeys(treeIds.value)
       : treeRef.value.setCheckedKeys([]);
