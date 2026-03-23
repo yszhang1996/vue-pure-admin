@@ -75,14 +75,18 @@ const {
   handleSelectionChange
 } = useRole(treeRef);
 
-onMounted(() => {
-  useResizeObserver(contentRef, async () => {
-    await nextTick();
-    delay(60).then(() => {
+const isMobile = deviceDetection();
+
+useResizeObserver(contentRef, async () => {
+  if (!tableRef.value || !tableRef.value.getTableDoms) return;
+  await nextTick();
+  delay(60).then(() => {
+    const doms = tableRef.value.getTableDoms();
+    if (doms?.tableWrapper) {
       treeHeight.value = parseFloat(
-        subBefore(tableRef.value.getTableDoms().tableWrapper.style.height, "px")
+        subBefore(doms.tableWrapper.style.height, "px")
       );
-    });
+    }
   });
 });
 </script>
@@ -137,12 +141,9 @@ onMounted(() => {
       </el-form-item>
     </el-form>
 
-    <div
-      ref="contentRef"
-      :class="['flex', deviceDetection() ? 'flex-wrap' : '']"
-    >
+    <div ref="contentRef" :class="['flex', isMobile ? 'flex-wrap' : '']">
       <PureTableBar
-        :class="[isShow && !deviceDetection() ? 'w-[60vw]!' : 'w-full']"
+        :class="[isShow && !isMobile ? 'w-[60vw]!' : 'w-full']"
         style="transition: width 220ms cubic-bezier(0.4, 0, 0.2, 1)"
         title="角色管理（仅演示，操作后不生效）"
         :columns="columns"
